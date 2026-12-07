@@ -1,9 +1,24 @@
 {
   "schema": 1,
-  "packVersion": 1,
+  "packVersion": 2,
   "date": "2026-12-07",
-  "title": "CRX Driver Pack 1",
-  "description": "## Current pack\n\n**420 modules** ship *inside* the app (encrypted vault) - every family is\navailable fully offline:\n\n- **Paradise** - 5 universal `.ko` loaders\n- **Bing** - 35 per-kernel loader scripts\n- **GT** - 13 real `.ko` modules\n- **RT** - 44 Proc / Dev builds\n- **QX** - 322 builds across v10 - v12\n- **KPM** - universal `INVISIBLE.kpm` (all kernels)\n\n---\n\nUpdates pushed to this channel appear on every installed screen and\ninstall themselves - **no app release needed**.",
+  "title": "December refresh - update system live",
+  "description": "## Update system is live\n\nThis is the first **over-the-air driver pack update** - delivered straight\nto your screen without any app release.\n\n### What changed\n\n- `INVISIBLE.kpm` refreshed (universal build - works on *every* kernel)\n- update channel switched on end-to-end: signature verified, SHA-256\n  checked per file, installed automatically\n\n### How it works\n\n1. the app quietly checks this channel in the background\n2. a newer pack shows this message on your screen\n3. the files download **by themselves** with live progress\n4. and install **by themselves** - the new modules are live instantly\n\n---\n\nNo action needed - everything already applied itself.",
   "kpmSuperKey": "hqcrx",
-  "files": []
+  "files": [
+    {
+      "id": "kpm-invisible-kpm-ec524d50",
+      "type": "kpm",
+      "family": "KPM",
+      "sub": "",
+      "collection": "Invisible KPM",
+      "name": "INVISIBLE.kpm",
+      "kernel": null,
+      "variant": "INVISIBLE",
+      "format": "kpm",
+      "path": "files/INVISIBLE.kpm",
+      "size": 9752,
+      "sha256": "ec524d508cc07cd7a4875536d78331b416ad9e590b32a0e56a782c8e9d73e59d"
+    }
+  ]
 }
