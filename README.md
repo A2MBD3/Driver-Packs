@@ -1,39 +1,41 @@
-# CRX Driver Packs
+# CRX Driver Packs - Update Channel
 
-Open driver-pack source for **CRX DRIVERS** (`com.hqcrx.driver`).
+Update channel for **CRX DRIVERS** (`com.hqcrx.driver`), v1.8.0+.
 
-Every kernel module and KPM lives here **open** - plain files, no
-archives, no encryption - organized by kernel family. The app reads one
-single signed `manifest.json`, builds each download link from the module
-`path` and downloads modules one by one.
+The driver packs themselves ship **inside the APK** as an encrypted
+vault - the app shows every module instantly and works fully offline.
+This repository carries **no driver files**; it only delivers signed
+**pack updates**:
 
 ```
-drivers/<family>/<kernel-family>/<module>   e.g. drivers/gt/4.19/4.19.191.ko
-kpm/<module>                                e.g. kpm/INVISIBLE.kpm
+update.json    packVersion, date, title, description (Markdown), files[]
+update.sig     ECDSA P-256 (SHA-256) signature over update.json
+files/...      only the modules that changed in this update
 ```
 
-* Modules whose kernel family matches the running kernel download
-  automatically inside the app.
-* **KPMs download on ALL kernels.**
-* Everything else stays browsable and manually downloadable.
+## How an update reaches the users
 
-## Layout
+1. the app checks `update.json` in the background (never blocks the UI)
+2. a newer `packVersion` shows the update message on the user's screen -
+   the `description` renders as **Markdown**
+3. the update downloads **by itself** with live progress
+4. and installs **by itself**: the files in `files/` overlay the embedded
+   catalog immediately - **no app release needed**
 
-| path | purpose |
-| --- | --- |
-| `drivers/` | open kernel modules by family (Paradise, Bing, GT, QX, RT, ...) |
-| `kpm/` | open KPM files (all kernels) |
-| `manifest.json` | the single catalog - path, kernel, sha-256, size, name for every module |
-| `manifest.sig` | ECDSA P-256 signature over `manifest.json` (pinned inside the app) |
-| `pubkey.pem` | public key to verify `manifest.sig` yourself |
-| `defaults.json` | maintainer-editable runtime defaults (`kpmSuperKey` - community default APatch SuperKey) |
+## Publishing an update
 
-## Adding / updating drivers
+1. put the changed/new module files into `files/` (open, no archives)
+2. bump `packVersion` (monotonic integer), set `date`, `title` and a
+   Markdown `description`
+3. list every changed file in `files[]` with its path, size and SHA-256
+   (same metadata fields as the old manifest entries)
+4. re-sign:
 
-1. Add, replace or delete module files **directly in the tree**
-   (GitHub web UI, upload, git push). Optional sub-variant folder:
-   `drivers/rt-proc/6.6/x.sh` -> RT Proc, `drivers/qx-12-8/...` -> QX 12.8.
-2. The pack-sync pipeline rebuilds + re-signs the manifest on the next
-   run (hourly, or trigger it manually).
-3. Every installed app compares the manifest hash in the background and
-   pulls only new or changed modules - **no app release needed**.
+```bash
+openssl dgst -sha256 -sign pack_sign_key.pem update.json > update.sig
+```
+
+The public key is pinned inside the app; a signature mismatch is
+rejected silently. Optionally `kpmSuperKey` updates the community
+default APatch SuperKey (metadata-only updates with an empty `files[]`
+are valid too).
